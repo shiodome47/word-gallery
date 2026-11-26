@@ -102,6 +102,14 @@ npm install
 npm run dev
 ```
 
-見本（`examples/web`）は、英検 1 級くらいの動詞 20 語です。絵は仮のもの（絵文字）で、`words.ts` の `prompt` に、あとで絵を作るときの指示を書いてあります。
+見本（`examples/web`）は、英検 1 級くらいの動詞 26 語です。はじめの 6 語は絵つき、残りは仮の絵（絵文字）で、`words.ts` の `prompt` に、絵にしたい場面を書いてあります。
+
+### 6 枚組の絵を切り分ける
+
+文字なし・すき間なしの 3×2 で作った 1 枚の画像を、1 語 1 枚に切り分けます（Pillow が要ります）。名前は左上から右へ。
+
+```bash
+python3 scripts/cut_sheet.py シート.webp examples/web/public/img scamper flounder contort clatter brandish hoard
+```
 
 公開の手順は [`PUBLISHING.md`](PUBLISHING.md)。

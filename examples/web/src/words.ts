@@ -5,11 +5,12 @@ export interface DemoWord extends WordItem {
   prompt: string
 }
 
-const w = (word: string, meaning: string, placeholder: string, example: string, exampleMeaning: string, prompt: string): DemoWord => ({
+const w = (word: string, meaning: string, placeholder: string, example: string, exampleMeaning: string, prompt: string, image?: string): DemoWord => ({
   id: word,
   word,
   meaning,
   placeholder,
+  image,
   example,
   exampleMeaning,
   note: '動詞',
@@ -18,6 +19,14 @@ const w = (word: string, meaning: string, placeholder: string, example: string, 
 })
 
 export const WORDS: DemoWord[] = [
+  // 絵のあるもの（examples/web/public/img。6 枚組のシートを scripts/cut_sheet.py で切り分けた）
+  w('scamper', 'ちょこちょこ走る', '🐿️', 'A squirrel scampered along the log.', 'リスが丸太の上をちょこちょこ走った。', '苔のはえた丸太の上を、体を低くして走るリス', 'img/scamper.webp'),
+  w('flounder', 'もがく', '❄️', 'He floundered in the deep snow.', '彼は深い雪の中でもがいた。', '深い雪に手足をとられて、進めずにもがく登山者', 'img/flounder.webp'),
+  w('contort', 'ねじ曲げる', '🎭', 'The mime contorted his face.', 'パントマイムの役者は顔をゆがめた。', '顔を大きくゆがめているパントマイムの役者', 'img/contort.webp'),
+  w('clatter', 'ガチャガチャ鳴る', '🍳', 'The pots clattered to the floor.', 'なべがガチャガチャと床に落ちた。', '棚から床へ落ちて散らばる、ステンレスのなべとふた', 'img/clatter.webp'),
+  w('brandish', '振りかざす', '📜', 'She brandished the letter at the crowd.', '彼女は群衆に向かって手紙を振りかざした。', '石段の上で、丸めた紙を高く振りかざして叫ぶ人', 'img/brandish.webp'),
+  w('hoard', 'ため込む', '🌰', 'Squirrels hoard acorns for the winter.', 'リスは冬にそなえて、どんぐりをため込む。', '木のうろいっぱいのどんぐりに、もう 1 つ足すリス', 'img/hoard.webp'),
+  // 絵がまだ無いもの（絵文字の仮の絵）
   w('plummet', '急落する', '📉', 'Temperatures plummeted overnight.', '気温は一晩で急に下がった。', '崖から滝つぼへまっすぐ落ちていくハヤブサ'),
   w('scorch', '焦がす', '🔥', 'The iron scorched my shirt.', 'アイロンでシャツを焦がしてしまった。', 'アイロンの形に茶色く焦げた白いシャツ'),
   w('drench', 'びしょぬれにする', '🌧️', 'We were drenched by a sudden shower.', 'にわか雨でびしょぬれになった。', '夕立の中、傘なしでずぶぬれになって笑う人'),

@@ -55,3 +55,7 @@ body {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
+/* 絵は正方形（6 枚組のシートを切り分けると正方形になる） */
+.word-gallery {
+  --wg-ratio: 1 / 1;
+}
