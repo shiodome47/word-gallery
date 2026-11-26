@@ -1,0 +1,411 @@
+/*
+ * @shiodome47/word-gallery の見た目。
+ * すべて .word-gallery（部品のいちばん外の要素）の中だけに効く。使う側のページの見た目は変えない。
+ *
+ * 色や大きさは、下の変数（--wg-…）を上書きすれば変えられる。例:
+ *   .word-gallery { --wg-accent: #2563eb; --wg-column: 14rem; }
+ *
+ * 明るい・暗いは、部品の theme（'light' | 'dark' | 'system'）で決まる。
+ * 'system'（ふつう）は端末の設定（prefers-color-scheme）に合わせる。
+ */
+
+/* 明るい表示（既定）。:where() で「強さ」を 0 にしてあるので、使う側の .word-gallery { --wg-…: … } が必ず勝つ */
+:where(.word-gallery) {
+  --wg-accent: #0d9488; /* 選んでいるボタン・覚えた印 */
+  --wg-on-accent: #fff; /* その上の字 */
+  --wg-text: #171717; /* 言葉 */
+  --wg-text-sub: #404040; /* 意味 */
+  --wg-muted: #737373; /* 小さな字・アイコン */
+  --wg-surface: #fff; /* くわしい画面の背景 */
+  --wg-soft: #f5f5f5; /* ボタン・かくしてあるところの背景 */
+  --wg-border: #d4d4d4;
+  --wg-backdrop: rgba(0, 0, 0, 0.55); /* くわしい画面のうしろ */
+  --wg-radius: 0.5rem; /* 絵・ボタンの角の丸み */
+  --wg-column: 10rem; /* 1 列の最小の幅 */
+  --wg-gap: 1.25rem 0.875rem; /* カードの間（縦 横） */
+  --wg-ratio: 3 / 2; /* 絵の縦横の割合 */
+  --wg-word-size: 1.25rem; /* 言葉の大きさ */
+  --wg-meaning-size: 0.9375rem; /* 意味の大きさ */
+  --wg-ph-s: 55%; /* 絵が無いときの四角の、色のあざやかさ・明るさ */
+  --wg-ph-l: 88%;
+
+  color: var(--wg-text);
+  line-height: 1.4;
+}
+
+/* 暗い表示 */
+:where(.word-gallery[data-theme='dark']) {
+  --wg-accent: #14b8a6;
+  --wg-on-accent: #042f2e;
+  --wg-text: #f5f5f5;
+  --wg-text-sub: #d4d4d4;
+  --wg-muted: #a3a3a3;
+  --wg-surface: #171717;
+  --wg-soft: #262626;
+  --wg-border: #404040;
+  --wg-backdrop: rgba(0, 0, 0, 0.7);
+  --wg-ph-s: 35%;
+  --wg-ph-l: 26%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(.word-gallery:not([data-theme='light'])) {
+    --wg-accent: #14b8a6;
+    --wg-on-accent: #042f2e;
+    --wg-text: #f5f5f5;
+    --wg-text-sub: #d4d4d4;
+    --wg-muted: #a3a3a3;
+    --wg-surface: #171717;
+    --wg-soft: #262626;
+    --wg-border: #404040;
+    --wg-backdrop: rgba(0, 0, 0, 0.7);
+    --wg-ph-s: 35%;
+    --wg-ph-l: 26%;
+  }
+}
+
+.word-gallery,
+.word-gallery *,
+.word-gallery *::before {
+  box-sizing: border-box;
+}
+
+/* :where() で弱くしてあるので、下のボタンごとの決まりが勝つ */
+:where(.word-gallery) button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.word-gallery button:focus-visible {
+  outline: 2px solid var(--wg-accent);
+  outline-offset: 2px;
+}
+
+/* ── 道具の行 ── */
+.word-gallery__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+}
+
+.word-gallery__segment {
+  display: inline-flex;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius);
+  overflow: hidden;
+}
+
+.word-gallery__segment button {
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-left: 1px solid var(--wg-border);
+  background: transparent;
+  color: var(--wg-text-sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-gallery__segment button:first-child {
+  border-left: 0;
+}
+
+.word-gallery__segment button[aria-pressed='true'] {
+  background: var(--wg-accent);
+  color: var(--wg-on-accent);
+  font-weight: 600;
+}
+
+.word-gallery__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius);
+  background: transparent;
+  color: var(--wg-text-sub);
+}
+
+/* ── カードの並び ── */
+.word-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--wg-column), 100%), 1fr));
+  gap: var(--wg-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-gallery__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.word-gallery__frame {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.word-gallery__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--wg-ratio);
+  padding: 0;
+  border: 0;
+  border-radius: var(--wg-radius);
+  background: var(--wg-soft);
+  overflow: hidden;
+}
+
+.word-gallery__img,
+.word-gallery__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.word-gallery__img {
+  object-fit: cover;
+}
+
+.word-gallery__placeholder {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--wg-hue, 180) var(--wg-ph-s) var(--wg-ph-l)),
+    hsl(calc(var(--wg-hue, 180) + 40) var(--wg-ph-s) calc(var(--wg-ph-l) - 6%))
+  );
+  color: hsl(var(--wg-hue, 180) 30% 45%);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.word-gallery__placeholder > span {
+  font-size: 3rem;
+  font-size: 46cqh;
+}
+
+/* 覚えた印（絵の右上） */
+.word-gallery__check {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+}
+
+.word-gallery__check[aria-pressed='true'] {
+  background: var(--wg-accent);
+  border-color: var(--wg-accent);
+  color: var(--wg-on-accent);
+}
+
+.word-gallery__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  max-width: 100%;
+}
+
+.word-gallery__word {
+  min-width: 0;
+  font-size: var(--wg-word-size);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.word-gallery__meaning {
+  margin-top: 0.125rem;
+  font-size: var(--wg-meaning-size);
+  color: var(--wg-text-sub);
+  overflow-wrap: anywhere;
+}
+
+/* かくしてあるところ（押すと出る） */
+.word-gallery button.word-gallery__cover {
+  min-width: 6.5em;
+  padding: 0.125em 0.75em;
+  border: 1px dashed var(--wg-border);
+  border-radius: var(--wg-radius);
+  background: var(--wg-soft);
+  color: var(--wg-muted);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+}
+
+.word-gallery__speak {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wg-muted);
+  font-size: 1.125rem;
+}
+
+.word-gallery__empty {
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--wg-muted);
+  font-size: 0.875rem;
+}
+
+/* ── くわしい画面（body の下に出す） ── */
+.word-gallery--viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.word-gallery__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--wg-backdrop);
+}
+
+.word-gallery__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  max-height: 100%;
+  border-radius: calc(var(--wg-radius) * 1.5);
+  background: var(--wg-surface);
+  overflow: hidden;
+  outline: none;
+}
+
+.word-gallery__panel-head,
+.word-gallery__panel-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.word-gallery__position {
+  padding-left: 0.5rem;
+  color: var(--wg-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-gallery__icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.375rem;
+}
+
+.word-gallery__icon-button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.word-gallery__panel-picture {
+  flex: 0 1 auto;
+  min-height: 6rem;
+  aspect-ratio: var(--wg-ratio);
+  background: var(--wg-soft);
+  overflow: hidden;
+}
+
+.word-gallery__panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem 0.5rem;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.word-gallery__word--large {
+  font-size: calc(var(--wg-word-size) * 1.6);
+}
+
+.word-gallery__meaning--large {
+  font-size: calc(var(--wg-meaning-size) * 1.25);
+}
+
+.word-gallery__note {
+  color: var(--wg-muted);
+  font-size: 0.8125rem;
+}
+
+.word-gallery__example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.625rem 0 0;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--wg-border);
+  width: 100%;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.word-gallery__example-meaning {
+  color: var(--wg-muted);
+  font-size: 0.8125rem;
+}
+
+.word-gallery__learn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--wg-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wg-text-sub);
+  font-size: 0.875rem;
+}
+
+.word-gallery__learn[aria-pressed='true'] {
+  background: var(--wg-accent);
+  border-color: var(--wg-accent);
+  color: var(--wg-on-accent);
+  font-weight: 600;
+}
