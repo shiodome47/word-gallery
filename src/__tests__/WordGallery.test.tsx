@@ -75,6 +75,14 @@ describe('<WordGallery>', () => {
     const onSpeak = vi.fn()
     render(<WordGallery items={items} onSpeak={onSpeak} />)
     fireEvent.click(screen.getAllByRole('button', { name: '読み上げる' })[1])
-    expect(onSpeak).toHaveBeenCalledWith(items[1])
+    expect(onSpeak).toHaveBeenCalledWith(items[1], 'word')
+  })
+
+  it('くわしい画面で、例文も読み上げられる', () => {
+    const onSpeak = vi.fn()
+    render(<WordGallery items={items} onSpeak={onSpeak} />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'くわしく見る' })[0])
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '例文を読み上げる' }))
+    expect(onSpeak).toHaveBeenCalledWith(items[0], 'example')
   })
 })

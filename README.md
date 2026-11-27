@@ -4,9 +4,10 @@
 
 - 絵・言葉・意味のカードを、画面の幅に合わせて並べる（スマホで 2 列、広い画面で 3 列以上）
 - **意味をかくす**／**単語をかくす** → タップで見る
-- 絵を押すと**くわしい画面**（大きな絵・例文・前へ／次へ。キーボードの ← → と Esc、指で横にはらっても動く）
+- 絵を押すと**くわしい画面**（大きな絵・例文とその読み上げ・前へ／次へ。キーボードの ← → と Esc、指で横にはらっても動く）
 - **読み上げ**（端末に入っている声。素材は要らない）
 - **覚えた印**と、しぼり込み（すべて・まだ・覚えた）、まぜる
+- カードが多いときは、**セット**に分けて選ぶ（セットごとの進み具合つき）
 - 絵がまだ無いカードは、色つきの四角に字（絵文字など）を出す
 - 明るい表示・暗い表示。文言は日本語が既定で、英語にもできる
 
@@ -62,7 +63,7 @@ export function Page() {
 | `defaultFilter` | はじめのしぼり込み。`'all'`・`'todo'`・`'learned'` |
 | `toolbar` | 上の道具の行を出すか（`false` で出さない） |
 | `lang` | 読み上げの言語（ふつうは `'en-US'`）。`false` で読み上げのボタンを出さない |
-| `onSpeak` | 読み上げを自分で行う（録音した声を鳴らすなど） |
+| `onSpeak` | 読み上げを自分で行う（録音した声を鳴らすなど）。`(item, what)` で、`what` は言葉（`'word'`）か例文（`'example'`） |
 | `minColumnWidth` | 1 列の最小の幅（ふつうは `'10rem'`） |
 | `renderDetailExtra` | くわしい画面の下に、アプリのものを足す（メモ・関連語など） |
 | `labels` | 文言の差し替え（変えたいものだけ）。英語は `EN_LABELS` |
@@ -79,6 +80,21 @@ export function Page() {
 }
 ```
 
+### セットに分ける（`<WordSetPicker>`）
+
+カードが多いときは、まとまり（セット）に分けて、上の帯で選べるようにします。帯には、セットごとの覚えた数が出ます。
+
+```tsx
+import { chunkItems, WordGallery, WordSetPicker } from '@shiodome47/word-gallery'
+
+const sets = chunkItems(items, 12) // 12 枚ずつ。自分で組んでもよい（{ id, title, items }）
+const [setId, setSetId] = useState<string | null>('1') // null は「すべて」。覚えておくのはアプリ
+const shown = sets.find((s) => s.id === setId)?.items ?? items
+
+<WordSetPicker sets={sets} value={setId} onChange={setSetId} learned={learned} />
+<WordGallery key={setId} items={shown} learned={learned} onLearnedChange={setLearned} />
+```
+
 ## 3. 組み立てる（計算だけ使う）
 
 画面を自分で作るときは、計算だけ使えます。どれも渡したものを書き換えず、新しいものを返します。
@@ -87,6 +103,7 @@ export function Page() {
 - `filterItems(items, learned, filter)`: しぼり込む
 - `progress(items, learned)`: `{ total, learned, todo }`
 - `shuffleItems(items, seed)`: まぜる（同じ `seed` なら同じ順）
+- `chunkItems(items, size)`: 決まった数ずつのセットに分ける
 - `speak(text, lang)`・`canSpeak()`: 読み上げ。声は `pickVoice(voices, lang)` で選ぶ（端末に入っている声のうち、効果音のようなふざけた声を外し、聞きやすい声を優先する）
 - `placeholderHue(word)`・`placeholderText(item)`: 絵が無いときの色あいと字
 

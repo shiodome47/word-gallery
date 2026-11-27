@@ -28,3 +28,15 @@ export type WordFilter = 'all' | 'todo' | 'learned'
 
 /** 明るい表示・暗い表示。'system' は端末の設定に合わせる */
 export type WordGalleryTheme = 'light' | 'dark' | 'system'
+
+/** 読み上げるもの。'word' = 言葉・'example' = 例文 */
+export type SpeakTarget = 'word' | 'example'
+
+/** カードのまとまり（セット） */
+export interface WordSet<T extends WordItem = WordItem> {
+  /** セットを見分ける名前（選んでいるセットを覚えるのに使う） */
+  id: string
+  /** 表示する名前（例: '1'・'動物の動き'） */
+  title: string
+  items: T[]
+}

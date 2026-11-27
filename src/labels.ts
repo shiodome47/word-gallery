@@ -23,6 +23,8 @@ export interface WordGalleryLabels {
   openDetail: string
   /** 読み上げのボタン。読み上げ用 */
   speak: string
+  /** 例文の読み上げのボタン。読み上げ用 */
+  speakExample: string
   /** 覚えた印のボタン（付いていないとき） */
   markLearned: string
   /** 覚えた印のボタン（付いているとき） */
@@ -40,6 +42,12 @@ export interface WordGalleryLabels {
   close: string
   /** くわしい画面の、何枚目か */
   position: (index: number, total: number) => string
+  /** セットを選ぶところの名前（読み上げ用） */
+  setsName: string
+  /** 全部のセットをまとめて出すボタン */
+  setsAll: string
+  /** セットのボタンの読み上げ（名前・覚えた数・全部の数） */
+  setProgress: (title: string, learned: number, total: number) => string
 }
 
 /** 日本語（既定） */
@@ -57,6 +65,7 @@ export const JA_LABELS: WordGalleryLabels = {
   reveal: 'タップで見る',
   openDetail: 'くわしく見る',
   speak: '読み上げる',
+  speakExample: '例文を読み上げる',
   markLearned: '覚えた印を付ける',
   unmarkLearned: '覚えた印を外す',
   learned: '覚えた',
@@ -67,6 +76,9 @@ export const JA_LABELS: WordGalleryLabels = {
   next: '次へ',
   close: '閉じる',
   position: (index, total) => `${index} / ${total}`,
+  setsName: 'セット',
+  setsAll: 'すべて',
+  setProgress: (title, learned, total) => `セット ${title}（覚えた ${learned} / ${total}）`,
 }
 
 /** 英語（使うときは `labels={EN_LABELS}`） */
@@ -84,6 +96,7 @@ export const EN_LABELS: WordGalleryLabels = {
   reveal: 'Tap to show',
   openDetail: 'Open details',
   speak: 'Read aloud',
+  speakExample: 'Read the example aloud',
   markLearned: 'Mark as learned',
   unmarkLearned: 'Remove learned mark',
   learned: 'Learned',
@@ -94,6 +107,9 @@ export const EN_LABELS: WordGalleryLabels = {
   next: 'Next',
   close: 'Close',
   position: (index, total) => `${index} / ${total}`,
+  setsName: 'Sets',
+  setsAll: 'All',
+  setProgress: (title, learned, total) => `Set ${title} (learned ${learned} / ${total})`,
 }
 
 /** 渡された文言を、日本語の既定に重ねる */

@@ -1,7 +1,7 @@
 /**
  * 計算だけ（画面なし）。関数は渡されたものを書き換えず、新しいものを返す。保存はアプリが行う。
  */
-import type { WordFilter, WordItem } from './types'
+import type { WordFilter, WordItem, WordSet } from './types'
 
 /** 覚えた印を付ける・外す。新しい一覧を返す */
 export function toggleLearned(learned: readonly string[], id: string): string[] {
@@ -60,4 +60,18 @@ export function placeholderText(item: Pick<WordItem, 'word' | 'placeholder'>): s
   if (item.placeholder) return item.placeholder
   const first = Array.from(item.word.trim())[0]
   return first ? first.toUpperCase() : '?'
+}
+
+/**
+ * カードを、決まった数ずつのセットに分ける（並び順のまま）。
+ * `id` と `title` は 1 からの番号（'1'・'2'…）。カードを後ろに足しても、前のセットの中身は変わらない
+ */
+export function chunkItems<T extends WordItem>(items: readonly T[], size: number): WordSet<T>[] {
+  const n = Math.max(1, Math.floor(size))
+  const sets: WordSet<T>[] = []
+  for (let i = 0; i < items.length; i += n) {
+    const no = String(sets.length + 1)
+    sets.push({ id: no, title: no, items: items.slice(i, i + n) })
+  }
+  return sets
 }

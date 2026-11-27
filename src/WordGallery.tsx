@@ -4,7 +4,7 @@ import { filterItems, placeholderHue, placeholderText, progress, shuffleItems, t
 import { CheckIcon, CloseIcon, NextIcon, PrevIcon, ShuffleIcon, SpeakerIcon } from './icons'
 import { withLabels, type WordGalleryLabels } from './labels'
 import { canSpeak, speak } from './speak'
-import type { HideMode, WordFilter, WordGalleryTheme, WordItem } from './types'
+import type { HideMode, SpeakTarget, WordFilter, WordGalleryTheme, WordItem } from './types'
 
 export interface WordGalleryProps<T extends WordItem = WordItem> {
   /** 並べるカード */
@@ -21,8 +21,11 @@ export interface WordGalleryProps<T extends WordItem = WordItem> {
   toolbar?: boolean
   /** 読み上げの言語（ふつうは 'en-US'）。`false` で読み上げのボタンを出さない */
   lang?: string | false
-  /** 読み上げを自分で行うとき（録音した声を鳴らすなど）。渡さなければ端末の声 */
-  onSpeak?: (item: T) => void
+  /**
+   * 読み上げを自分で行うとき（録音した声を鳴らすなど）。渡さなければ端末の声。
+   * `what` は、言葉（'word'）か、例文（'example'）か
+   */
+  onSpeak?: (item: T, what: SpeakTarget) => void
   /** 1 列の最小の幅（ふつうは '10rem'。スマホで 2 列、広い画面で 3 列以上になる） */
   minColumnWidth?: string
   /** くわしい画面の下に、アプリのものを足す（メモ・関連語など） */
@@ -100,7 +103,11 @@ export function WordGallery<T extends WordItem = WordItem>({
   }, [items, learned, filter, seed])
 
   const canRead = lang !== false && (onSpeak !== undefined || canSpeak())
-  const read = (item: T) => (onSpeak ? onSpeak(item) : speak(item.word, lang === false ? undefined : lang))
+  const read = (item: T, what: SpeakTarget = 'word') => {
+    if (onSpeak) return onSpeak(item, what)
+    const text = what === 'example' ? item.example : item.word
+    if (text) speak(text, lang === false ? undefined : lang)
+  }
   const reveal = (id: string) => setRevealed((prev) => new Set(prev).add(id))
   const changeHide = (mode: HideMode) => {
     setHide(mode)
@@ -228,7 +235,7 @@ export function WordGallery<T extends WordItem = WordItem>({
               toggle(id)
             })
           }
-          onRead={canRead ? () => read(shown[openIndex]) : undefined}
+          onRead={canRead ? (what) => read(shown[openIndex], what) : undefined}
           onMove={(step) => {
             const next = shown[openIndex + step]
             if (next) setOpenId(next.id)
@@ -237,6 +244,7 @@ export function WordGallery<T extends WordItem = WordItem>({
           word={line(shown[openIndex], 'word', 'word-gallery__word--large')}
           meaning={line(shown[openIndex], 'meaning', 'word-gallery__meaning--large')}
           exampleHidden={hide !== 'none' && !revealed.has(shown[openIndex].id)}
+          exampleLang={lang || undefined}
           extra={renderDetailExtra?.(shown[openIndex])}
         />
       )}
@@ -253,18 +261,19 @@ interface ViewerProps {
   rootClass: string
   done: boolean
   onToggle?: (id: string) => void
-  onRead?: () => void
+  onRead?: (what: SpeakTarget) => void
   onMove: (step: -1 | 1) => void
   onClose: () => void
   word: ReactNode
   meaning: ReactNode
   /** かくしている間は、例文も出さない（答えが見えてしまうため） */
   exampleHidden: boolean
+  exampleLang: string | undefined
   extra: ReactNode
 }
 
 /** くわしい画面。ページのいちばん上（body）に出す */
-function Viewer({ item, index, total, L, dataTheme, rootClass, done, onToggle, onRead, onMove, onClose, word, meaning, exampleHidden, extra }: ViewerProps) {
+function Viewer({ item, index, total, L, dataTheme, rootClass, done, onToggle, onRead, onMove, onClose, word, meaning, exampleHidden, exampleLang, extra }: ViewerProps) {
   const panel = useRef<HTMLDivElement>(null)
   const actions = useRef({ onMove, onClose })
   actions.current = { onMove, onClose }
@@ -326,7 +335,7 @@ function Viewer({ item, index, total, L, dataTheme, rootClass, done, onToggle, o
           <div className="word-gallery__row">
             {word}
             {onRead && (
-              <button type="button" className="word-gallery__speak" aria-label={L.speak} title={L.speak} onClick={onRead}>
+              <button type="button" className="word-gallery__speak" aria-label={L.speak} title={L.speak} onClick={() => onRead('word')}>
                 <SpeakerIcon />
               </button>
             )}
@@ -335,7 +344,14 @@ function Viewer({ item, index, total, L, dataTheme, rootClass, done, onToggle, o
           {meaning}
           {item.example && !exampleHidden && (
             <p className="word-gallery__example">
-              <span>{item.example}</span>
+              <span className="word-gallery__example-row">
+                <span lang={exampleLang}>{item.example}</span>
+                {onRead && (
+                  <button type="button" className="word-gallery__speak" aria-label={L.speakExample} title={L.speakExample} onClick={() => onRead('example')}>
+                    <SpeakerIcon />
+                  </button>
+                )}
+              </span>
               {item.exampleMeaning && <span className="word-gallery__example-meaning">{item.exampleMeaning}</span>}
             </p>
           )}

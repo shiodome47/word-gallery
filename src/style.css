@@ -409,3 +409,85 @@
   color: var(--wg-on-accent);
   font-weight: 600;
 }
+
+/* 例文と、その読み上げのボタン */
+.word-gallery__example-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+}
+
+/* ── セットを選ぶ帯（<WordSetPicker>） ── */
+.word-gallery--sets {
+  display: flex;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+  padding: 0.125rem 0.125rem 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.word-gallery__set {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius);
+  background: transparent;
+  color: var(--wg-text-sub);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-gallery__set-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  white-space: nowrap;
+}
+
+.word-gallery__set[data-done] .word-gallery__set-title {
+  color: var(--wg-accent);
+}
+
+.word-gallery__set[aria-pressed='true'] {
+  border-color: var(--wg-accent);
+  background: var(--wg-accent);
+  color: var(--wg-on-accent);
+  font-weight: 600;
+}
+
+.word-gallery__set[aria-pressed='true'] .word-gallery__set-title {
+  color: inherit;
+}
+
+.word-gallery__set-bar {
+  display: block;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: var(--wg-border);
+  overflow: hidden;
+}
+
+.word-gallery__set-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--wg-accent);
+}
+
+.word-gallery__set[aria-pressed='true'] .word-gallery__set-bar {
+  background: color-mix(in srgb, var(--wg-on-accent) 35%, transparent);
+}
+
+.word-gallery__set[aria-pressed='true'] .word-gallery__set-bar > span {
+  background: var(--wg-on-accent);
+}

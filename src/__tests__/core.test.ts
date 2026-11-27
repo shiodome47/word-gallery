@@ -1,4 +1,4 @@
-import { filterItems, placeholderText, progress, shuffleItems, toggleLearned } from '../core'
+import { chunkItems, filterItems, placeholderText, progress, shuffleItems, toggleLearned } from '../core'
 
 const items = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, word: id, meaning: id }))
 
@@ -31,5 +31,19 @@ describe('core', () => {
     expect(placeholderText({ word: 'hoard' })).toBe('H')
     expect(placeholderText({ word: 'hoard', placeholder: '🐿️' })).toBe('🐿️')
     expect(placeholderText({ word: '' })).toBe('?')
+  })
+})
+
+
+describe('chunkItems', () => {
+  const list = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, word: id, meaning: id }))
+  it('決まった数ずつに分ける。最後は余り', () => {
+    const sets = chunkItems(list, 2)
+    expect(sets.map((s) => s.items.map((x) => x.id))).toEqual([['a', 'b'], ['c', 'd'], ['e']])
+    expect(sets.map((s) => s.id)).toEqual(['1', '2', '3'])
+  })
+  it('後ろに足しても、前のセットは変わらない', () => {
+    const more = [...list, { id: 'f', word: 'f', meaning: 'f' }]
+    expect(chunkItems(more, 2).slice(0, 2)).toEqual(chunkItems(list, 2).slice(0, 2))
   })
 })
