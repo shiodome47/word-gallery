@@ -87,7 +87,7 @@ export function Page() {
 - `filterItems(items, learned, filter)`: しぼり込む
 - `progress(items, learned)`: `{ total, learned, todo }`
 - `shuffleItems(items, seed)`: まぜる（同じ `seed` なら同じ順）
-- `speak(text, lang)`・`canSpeak()`: 読み上げ
+- `speak(text, lang)`・`canSpeak()`: 読み上げ。声は `pickVoice(voices, lang)` で選ぶ（端末に入っている声のうち、効果音のようなふざけた声を外し、聞きやすい声を優先する）
 - `placeholderHue(word)`・`placeholderText(item)`: 絵が無いときの色あいと字
 
 ## 絵について
