@@ -31,7 +31,7 @@ export function App() {
       <header className="demo__head">
         <h1>絵で覚える英単語</h1>
         <p>
-          見本の {p.total} 語（英検 1 級くらいの動詞）。絵つきは 9 語で、残りは<strong>仮の絵</strong>（絵文字）です。絵を押すと、例文が見られます。
+          見本の {p.total} 語（英検 1 級くらいの動詞）。絵つきは 15 語で、残りは<strong>仮の絵</strong>（絵文字）です。絵を押すと、例文が見られます。
         </p>
         <div className="demo__bar" role="img" aria-label={`覚えた ${p.learned} / ${p.total}`}>
           <span style={{ width: `${(p.learned / p.total) * 100}%` }} />
