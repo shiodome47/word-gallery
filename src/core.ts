@@ -75,3 +75,16 @@ export function chunkItems<T extends WordItem>(items: readonly T[], size: number
   }
   return sets
 }
+
+/**
+ * 例文の中の単語を ＿＿＿ にかくす（活用した形 -ed・-ing・-s などもまとめて）。
+ * 例: blankWord('reconcile', "I'm glad we finally reconciled.") → "I'm glad we finally ＿＿＿."
+ */
+export function blankWord(word: string, sentence: string, blank = '＿＿＿'): string {
+  const w = word.trim()
+  if (!w) return sentence
+  // 語の終わりの e・y は、活用で消えたり変わったりする（reconcile → reconciled、carry → carried）
+  const stem = /[ey]$/i.test(w) && w.length > 3 ? w.slice(0, -1) : w
+  const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return sentence.replace(new RegExp(`\\b${escaped}[a-z]*`, 'gi'), blank)
+}

@@ -85,4 +85,12 @@ describe('<WordGallery>', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '例文を読み上げる' }))
     expect(onSpeak).toHaveBeenCalledWith(items[0], 'example')
   })
+
+  it('showExampleOnCard: そのカードだけ、一覧に例文を出す。単語をかくすと、例文の中もかくれる', () => {
+    render(<WordGallery items={items} showExampleOnCard={(item) => item.id === 'erupt'} />)
+    expect(screen.getByText('The volcano erupted.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '単語をかくす' }))
+    expect(screen.queryByText('The volcano erupted.')).toBeNull()
+    expect(screen.getByText('The volcano ＿＿＿.')).toBeInTheDocument()
+  })
 })

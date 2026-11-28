@@ -491,3 +491,15 @@
 .word-gallery__set[aria-pressed='true'] .word-gallery__set-bar > span {
   background: var(--wg-on-accent);
 }
+
+/* 一覧のカードの例文（showExampleOnCard） */
+.word-gallery__card-example {
+  margin: 0.375rem 0 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--wg-radius);
+  background: var(--wg-soft);
+  color: var(--wg-text-sub);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

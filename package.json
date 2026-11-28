@@ -1,6 +1,6 @@
 {
   "name": "@shiodome47/word-gallery",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "絵と言葉のカードを並べて覚えるギャラリー（英単語と絵など）。意味をかくす・タップで見る・読み上げ・覚えた印。React の部品。",
   "keywords": [
     "react",

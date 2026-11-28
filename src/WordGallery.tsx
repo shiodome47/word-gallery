@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { filterItems, placeholderHue, placeholderText, progress, shuffleItems, toggleLearned } from './core'
+import { blankWord, filterItems, placeholderHue, placeholderText, progress, shuffleItems, toggleLearned } from './core'
 import { CheckIcon, CloseIcon, NextIcon, PrevIcon, ShuffleIcon, SpeakerIcon } from './icons'
 import { withLabels, type WordGalleryLabels } from './labels'
 import { canSpeak, speak } from './speak'
@@ -26,6 +26,11 @@ export interface WordGalleryProps<T extends WordItem = WordItem> {
    * `what` は、言葉（'word'）か、例文（'example'）か
    */
   onSpeak?: (item: T, what: SpeakTarget) => void
+  /**
+   * 一覧のカードにも、例文（英語）を出すか。`true` で全部、関数ならそのカードだけ（会話の場面のカードなど）。
+   * 「単語をかくす」のときは、例文の中の単語も ＿＿＿ にかくす（タップで見る）
+   */
+  showExampleOnCard?: boolean | ((item: T) => boolean)
   /** 1 列の最小の幅（ふつうは '10rem'。スマホで 2 列、広い画面で 3 列以上になる） */
   minColumnWidth?: string
   /** くわしい画面の下に、アプリのものを足す（メモ・関連語など） */
@@ -82,6 +87,7 @@ export function WordGallery<T extends WordItem = WordItem>({
   lang = 'en-US',
   onSpeak,
   minColumnWidth,
+  showExampleOnCard = false,
   renderDetailExtra,
   labels,
   theme = 'system',
@@ -212,6 +218,11 @@ export function WordGallery<T extends WordItem = WordItem>({
                   )}
                 </div>
                 {line(item, 'meaning')}
+                {item.example && (typeof showExampleOnCard === 'function' ? showExampleOnCard(item) : showExampleOnCard) && (
+                  <p className="word-gallery__card-example" lang={lang || undefined}>
+                    {hide === 'word' && !revealed.has(item.id) ? blankWord(item.word, item.example) : item.example}
+                  </p>
+                )}
               </li>
             )
           })}

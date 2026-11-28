@@ -64,6 +64,7 @@ export function Page() {
 | `toolbar` | 上の道具の行を出すか（`false` で出さない） |
 | `lang` | 読み上げの言語（ふつうは `'en-US'`）。`false` で読み上げのボタンを出さない |
 | `onSpeak` | 読み上げを自分で行う（録音した声を鳴らすなど）。`(item, what)` で、`what` は言葉（`'word'`）か例文（`'example'`） |
+| `showExampleOnCard` | 一覧のカードにも例文（英語）を出す。`true` で全部、`(item) => …` でそのカードだけ（会話の場面のカードなど）。「単語をかくす」のときは、例文の中の単語も ＿＿＿ になる |
 | `minColumnWidth` | 1 列の最小の幅（ふつうは `'10rem'`） |
 | `renderDetailExtra` | くわしい画面の下に、アプリのものを足す（メモ・関連語など） |
 | `labels` | 文言の差し替え（変えたいものだけ）。英語は `EN_LABELS` |
@@ -104,6 +105,7 @@ const shown = sets.find((s) => s.id === setId)?.items ?? items
 - `progress(items, learned)`: `{ total, learned, todo }`
 - `shuffleItems(items, seed)`: まぜる（同じ `seed` なら同じ順）
 - `chunkItems(items, size)`: 決まった数ずつのセットに分ける
+- `blankWord(word, sentence)`: 例文の中の単語を ＿＿＿ にかくす（活用した形もまとめて）
 - `speak(text, lang)`・`canSpeak()`: 読み上げ。声は `pickVoice(voices, lang)` で選ぶ（端末に入っている声のうち、効果音のようなふざけた声を外し、聞きやすい声を優先する）
 - `placeholderHue(word)`・`placeholderText(item)`: 絵が無いときの色あいと字
 

@@ -1,4 +1,4 @@
-import { chunkItems, filterItems, placeholderText, progress, shuffleItems, toggleLearned } from '../core'
+import { blankWord, chunkItems, filterItems, placeholderText, progress, shuffleItems, toggleLearned } from '../core'
 
 const items = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, word: id, meaning: id }))
 
@@ -45,5 +45,20 @@ describe('chunkItems', () => {
   it('後ろに足しても、前のセットは変わらない', () => {
     const more = [...list, { id: 'f', word: 'f', meaning: 'f' }]
     expect(chunkItems(more, 2).slice(0, 2)).toEqual(chunkItems(list, 2).slice(0, 2))
+  })
+})
+
+
+describe('blankWord', () => {
+  it('活用した形もかくす', () => {
+    expect(blankWord('reconcile', "I'm glad we finally reconciled.")).toBe("I'm glad we finally ＿＿＿.")
+    expect(blankWord('procrastinate', 'Stop procrastinating and do your homework!')).toBe('Stop ＿＿＿ and do your homework!')
+    expect(blankWord('haggle', "Let's haggle. How about half the price?")).toBe("Let's ＿＿＿. How about half the price?")
+    expect(blankWord('skeptical', "I'm skeptical. Does it really work?")).toBe("I'm ＿＿＿. Does it really work?")
+    expect(blankWord('carry', 'She carried the box.')).toBe('She ＿＿＿ the box.')
+  })
+  it('語の始まりだけに合わせる（ほかの語の中は、かくさない）', () => {
+    expect(blankWord('lap', 'The cat lapped up the milk on her lap.')).toBe('The cat ＿＿＿ up the milk on her ＿＿＿.')
+    expect(blankWord('ore', 'They dug out iron ore before the storm.')).toBe('They dug out iron ＿＿＿ before the storm.')
   })
 })
